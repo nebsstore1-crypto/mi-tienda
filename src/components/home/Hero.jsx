@@ -15,34 +15,16 @@ function Hero() {
 
 
   useEffect(() => {
-
-    cargarFondo();
-
+    obtenerFondo()
+      .then((datos) => {
+        if (datos) {
+          setFondo(datos.imagen);
+        }
+      })
+      .catch((error) => {
+        console.error("Error cargando fondo:", error);
+      });
   }, []);
-
-
-  async function cargarFondo() {
-
-    try {
-
-      const datos = await obtenerFondo();
-
-      if (datos) {
-
-        setFondo(datos.imagen);
-
-      }
-
-    } catch (error) {
-
-      console.error(
-        "Error cargando fondo:",
-        error
-      );
-
-    }
-
-  }
 
 
   return (

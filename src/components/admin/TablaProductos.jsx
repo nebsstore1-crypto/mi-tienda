@@ -6,10 +6,6 @@ import {
 } from "../../services/productosService";
 
 import {
-  obtenerImagenesProducto
-} from "../../services/productoImagenesService";
-
-import {
   eliminarImagen
 } from "../../services/storageService";
 
@@ -39,92 +35,26 @@ function TablaProductos({ onEditar }) {
   // ==========================
 
   async function eliminarProductoSeleccionado(producto) {
-
     const confirmar = window.confirm(
-      `¿Seguro que deseas eliminar "${producto.nombre}"?\n\nTambién se eliminarán todas sus imágenes.`
+      `¿Seguro que deseas eliminar "${producto.nombre}" y sus imágenes?`
     );
-
     if (!confirmar) return;
 
-
     try {
+      const urls = await eliminarProducto(producto.id);
+      const resultados = await Promise.allSettled(urls.map(eliminarImagen));
 
-      // ==========================================
-      // 1. BUSCAR IMÁGENES ADICIONALES
-      // ==========================================
-
-      const imagenesAdicionales =
-        await obtenerImagenesProducto(
-          producto.id
-        );
-
-
-      // ==========================================
-      // 2. ELIMINAR IMAGEN PRINCIPAL DEL STORAGE
-      // ==========================================
-
-      if (producto.imagen) {
-
-        await eliminarImagen(
-          producto.imagen
-        );
-
+      if (resultados.some(({ status }) => status === "rejected")) {
+        alert("Producto eliminado. Quedaron archivos pendientes de limpiar.");
+      } else {
+        alert("Producto eliminado.");
       }
-
-
-      // ==========================================
-      // 3. ELIMINAR IMÁGENES ADICIONALES
-      // ==========================================
-
-      for (
-        const imagen of imagenesAdicionales
-      ) {
-
-        if (imagen.imagen) {
-
-          await eliminarImagen(
-            imagen.imagen
-          );
-
-        }
-
-      }
-
-
-      // ==========================================
-      // 4. ELIMINAR PRODUCTO DE SUPABASE
-      // ==========================================
-
-      await eliminarProducto(
-        producto.id
-      );
-
-
-      // ==========================================
-      // 5. ACTUALIZAR TABLA
-      // ==========================================
-
-      alert(
-        "✅ Producto, imágenes y archivos eliminados correctamente."
-      );
-
-      recargar();
-
-
     } catch (error) {
-
-      console.error(
-        "❌ Error eliminando producto:",
-        error
-      );
-
-      alert(
-        "❌ No se pudo eliminar el producto.\n\n" +
-        error.message
-      );
-
+      console.error("Error eliminando producto:", error);
+      alert("No se pudo confirmar la eliminación. Revisa la tabla antes de reintentar.");
+    } finally {
+      recargar();
     }
-
   }
 
 

@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
+import { esAdministrador } from "../../lib/adminAccess";
+
+const TIEMPO_INACTIVIDAD = 5 * 60 * 1000;
 
 function AdminProtegido({ children }) {
 
   const [cargando, setCargando] = useState(true);
   const [sesion, setSesion] = useState(null);
-
-  // ==========================================
-  // TIEMPO MÁXIMO DE INACTIVIDAD
-  // 5 MINUTOS = 300000 MILISEGUNDOS
-  // ==========================================
-
-  const TIEMPO_INACTIVIDAD = 5 * 60 * 1000;
-
 
   // ==========================================
   // VERIFICAR SESIÓN
@@ -87,7 +82,7 @@ function AdminProtegido({ children }) {
     // Si todavía no sabemos si existe sesión,
     // no hacemos nada.
 
-    if (cargando || !sesion) {
+    if (cargando || !esAdministrador(sesion?.user)) {
       return;
     }
 
@@ -204,7 +199,7 @@ function AdminProtegido({ children }) {
   // NO HAY SESIÓN
   // ==========================================
 
-  if (!sesion) {
+  if (!esAdministrador(sesion?.user)) {
 
     return (
       <Navigate

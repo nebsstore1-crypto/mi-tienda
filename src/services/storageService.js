@@ -8,7 +8,7 @@ import { supabase } from "../lib/supabase";
 export async function subirImagen(file) {
 
   const nombreArchivo =
-    `${Date.now()}-${file.name}`;
+    `${crypto.randomUUID()}-${file.name}`;
 
 
   const { error } =

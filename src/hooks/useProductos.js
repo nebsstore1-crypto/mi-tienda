@@ -6,24 +6,13 @@ function useProductos() {
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  async function cargarProductos() {
-
-    try {
-
-      const data = await obtenerProductos();
-
-      setProductos(data);
-
-    } catch (error) {
-
-      console.error("Error cargando productos:", error);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
+  function cargarProductos() {
+    return obtenerProductos()
+      .then(setProductos)
+      .catch((error) => {
+        console.error("Error cargando productos:", error);
+      })
+      .finally(() => setLoading(false));
   }
 
   useEffect(() => {

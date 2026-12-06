@@ -1,4 +1,4 @@
-import ListaProductos from "../components/catalogo/ListaProductos";
+import ListaProductos from "../components/catalogo/listaProductos";
 
 function Nino() {
 

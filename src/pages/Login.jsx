@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { esAdministrador } from "../lib/adminAccess";
 import "../styles/login.css";
 
 function Login() {
@@ -27,7 +28,7 @@ function Login() {
 
     try {
 
-      const { error } =
+      const { data, error } =
         await supabase.auth.signInWithPassword({
 
           email: email,
@@ -44,11 +45,13 @@ function Login() {
       }
 
 
-      // ======================================
-      // LOGIN CORRECTO
-      // ======================================
+      if (!esAdministrador(data.user)) {
+        await supabase.auth.signOut({ scope: "local" });
+        setError("Esta cuenta no tiene acceso al panel de administración.");
+        return;
+      }
 
-      navigate("/admin");
+      navigate("/admin", { replace: true });
 
     } catch (error) {
 

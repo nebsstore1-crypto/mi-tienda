@@ -21,22 +21,13 @@ function CarouselAdmin() {
   // CARGAR IMÁGENES
   // ==========================================
 
-  async function cargarImagenes() {
-
-    try {
-
-      const data = await obtenerCarousel();
-
-      setImagenes(data);
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert(error.message);
-
-    }
-
+  function cargarImagenes() {
+    return obtenerCarousel()
+      .then(setImagenes)
+      .catch((error) => {
+        console.error(error);
+        alert(error.message);
+      });
   }
 
   useEffect(() => {

@@ -20,6 +20,7 @@ function Producto() {
   // ==========================================
 
   useEffect(() => {
+    let vigente = true;
 
     async function cargarProducto() {
 
@@ -27,6 +28,7 @@ function Producto() {
 
         setLoading(true);
         setError("");
+        setImagenes([]);
 
         // ======================================
         // PRODUCTO PRINCIPAL
@@ -43,6 +45,7 @@ function Producto() {
           throw productoError;
         }
 
+        if (!vigente) return;
         setProducto(productoData);
 
         // Imagen principal
@@ -62,15 +65,17 @@ function Producto() {
               ascending: true
             });
 
+        if (!vigente) return;
         if (imagenesError) {
-          throw imagenesError;
+          console.error("Error cargando la galería:", imagenesError);
+        } else {
+          setImagenes(imagenesData || []);
         }
-
-        setImagenes(imagenesData || []);
 
       }
 
       catch (error) {
+        if (!vigente) return;
 
         console.error(
           "Error cargando producto:",
@@ -85,7 +90,7 @@ function Producto() {
 
       finally {
 
-        setLoading(false);
+        if (vigente) setLoading(false);
 
       }
 
@@ -93,6 +98,9 @@ function Producto() {
 
     cargarProducto();
 
+    return () => {
+      vigente = false;
+    };
   }, [id]);
 
 

@@ -18,60 +18,26 @@ export async function obtenerProductos() {
 
 
 // ==========================================
-// AGREGAR PRODUCTO
+// GUARDAR Y ELIMINAR PRODUCTOS
 // ==========================================
 
-export async function agregarProducto(producto) {
-
-  const { data, error } = await supabase
-    .from("productos")
-    .insert([producto])
-    .select()
-    .single();
-
-  if (error) {
-
-    console.error(error);
-
-    throw error;
-
-  }
-
-  return data;
-}
-
-
-// ==========================================
-// EDITAR PRODUCTO
-// ==========================================
-
-export async function editarProducto(id, producto) {
-
-  const { error } = await supabase
-    .from("productos")
-    .update(producto)
-    .eq("id", id);
+export async function guardarProductoConGaleria(producto, galeria) {
+  const { error } = await supabase.rpc("nesb_save_product", {
+    product_data: producto,
+    gallery_urls: galeria
+  });
 
   if (error) throw error;
-
 }
-
-
-// ==========================================
-// ELIMINAR PRODUCTO
-// ==========================================
 
 export async function eliminarProducto(id) {
-
-  const { error } = await supabase
-    .from("productos")
-    .delete()
-    .eq("id", id);
+  const { data, error } = await supabase.rpc("nesb_delete_product", {
+    product_key: { id }
+  });
 
   if (error) throw error;
-
+  return data;
 }
-
 
 // ==========================================
 // AGREGAR IMAGEN ADICIONAL

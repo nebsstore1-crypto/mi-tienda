@@ -1,21 +1,14 @@
 import { useState } from "react";
 import "../styles/admin.css";
 
-import {
-  agregarProducto,
-  editarProducto
-} from "../services/productosService";
-
-import {
-  agregarImagenProducto
-} from "../services/productoImagenesService";
-
-import { subirImagen } from "../services/storageService";
+import { guardarProductoConGaleria } from "../services/productosService";
+import { eliminarImagen, subirImagen } from "../services/storageService";
 
 import TablaProductos from "../components/admin/TablaProductos";
 
 
 function AdminProductos() {
+  const [revisionTabla, setRevisionTabla] = useState(0);
 
   // ==========================================
   // PRODUCTO
@@ -206,225 +199,56 @@ function AdminProductos() {
   // ==========================================
 
   async function guardarProducto(e) {
-
     e.preventDefault();
-
-
-    // ========================================
-    // CAMBIO NUEVO
-    // EVITAR DOBLE CLIC / DOBLE GUARDADO
-    // ========================================
-
     if (guardando) return;
-
-
     setGuardando(true);
 
-
-    try {
-
-
-      // ========================================
-      // IMAGEN PRINCIPAL
-      // ========================================
-
-      let urlImagen =
-        producto.imagen;
-
-
-      if (
-        producto.imagen instanceof File
-      ) {
-
-        urlImagen =
-          await subirImagen(
-            producto.imagen
-          );
-
-      }
-
-
-      // ========================================
-      // DATOS DEL PRODUCTO
-      // ========================================
-
-      const datosProducto = {
-
-        nombre:
-          producto.nombre,
-
-        precio:
-          Number(producto.precio),
-
-        categoria:
-          producto.categoria,
-
-        marca:
-          producto.marca,
-
-        stock:
-          Number(producto.stock),
-
-        estado:
-          producto.estado,
-
-        descripcion:
-          producto.descripcion,
-
-        // SOLO LA IMAGEN PRINCIPAL
-        imagen:
-          urlImagen,
-
-        visible: true
-
-      };
-
-
-      // ========================================
-      // EDITAR PRODUCTO
-      // ========================================
-
-      if (productoEditando) {
-
-
-        await editarProducto(
-
-          productoEditando.id,
-
-          datosProducto
-
-        );
-
-
-        // =====================================
-        // FOTOS ADICIONALES
-        // =====================================
-
-        for (
-          let i = 0;
-          i < imagenesAdicionales.length;
-          i++
-        ) {
-
-          const archivo =
-            imagenesAdicionales[i];
-
-
-          const url =
-            await subirImagen(
-              archivo
-            );
-
-
-          await agregarImagenProducto(
-
-            productoEditando.id,
-
-            url,
-
-            i + 1
-
-          );
-
-        }
-
-
-        alert(
-          "✅ Producto actualizado correctamente"
-        );
-
-      }
-
-
-      // ========================================
-      // NUEVO PRODUCTO
-      // ========================================
-
-      else {
-
-
-        // =====================================
-        // CREAR SOLO UN PRODUCTO
-        // =====================================
-
-        const productoCreado =
-          await agregarProducto(
-            datosProducto
-          );
-
-
-        // =====================================
-        // FOTOS ADICIONALES
-        // =====================================
-
-        for (
-          let i = 0;
-          i < imagenesAdicionales.length;
-          i++
-        ) {
-
-          const archivo =
-            imagenesAdicionales[i];
-
-
-          const url =
-            await subirImagen(
-              archivo
-            );
-
-
-          await agregarImagenProducto(
-
-            productoCreado.id,
-
-            url,
-
-            i + 1
-
-          );
-
-        }
-
-
-        alert(
-          "✅ Producto agregado correctamente"
-        );
-
-      }
-
-
-      // ========================================
-      // LIMPIAR
-      // ========================================
-
-      limpiarFormulario();
-
-
-    } catch (error) {
-
-      console.error(
-        "Error guardando producto:",
-        error
-      );
-
-
-      alert(
-        error.message
-      );
-
-
-    } finally {
-
-
-      // ========================================
-      // CAMBIO NUEVO
-      // VOLVER A ACTIVAR EL BOTÓN
-      // ========================================
-
-      setGuardando(false);
-
+    const subidas = [];
+    let guardadoSolicitado = false;
+
+    async function subirArchivo(archivo) {
+      const url = await subirImagen(archivo);
+      subidas.push(url);
+      return url;
     }
 
+    try {
+      const imagen = producto.imagen instanceof File
+        ? await subirArchivo(producto.imagen)
+        : producto.imagen;
+
+      const galeria = [];
+      for (const archivo of imagenesAdicionales) {
+        galeria.push(await subirArchivo(archivo));
+      }
+
+      guardadoSolicitado = true;
+      await guardarProductoConGaleria({
+        ...producto,
+        id: productoEditando?.id ?? null,
+        precio: Number(producto.precio),
+        stock: Number(producto.stock),
+        imagen
+      }, galeria);
+
+      setRevisionTabla((revision) => revision + 1);
+      alert(productoEditando ? "Producto actualizado." : "Producto agregado.");
+      limpiarFormulario();
+    } catch (error) {
+      // Después de enviar la solicitud, el servidor pudo guardar aunque se perdiera la respuesta.
+      if (!guardadoSolicitado) {
+        await Promise.allSettled(subidas.map(eliminarImagen));
+      } else {
+        setRevisionTabla((revision) => revision + 1);
+      }
+
+      console.error("Error guardando producto:", error);
+      alert(guardadoSolicitado
+        ? "No se pudo confirmar el guardado. Revisa la tabla antes de reintentar."
+        : "No se pudieron subir las imágenes. El producto no se guardó.");
+    } finally {
+      setGuardando(false);
+    }
   }
 
 
@@ -721,6 +545,7 @@ function AdminProductos() {
       ===================================== */}
 
       <TablaProductos
+        key={revisionTabla}
         onEditar={editar}
       />
 

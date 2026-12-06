@@ -14,7 +14,7 @@ import Mujer from "../pages/Mujer";
 import Nino from "../pages/Nino";
 import Informacion from "../pages/Informacion";
 import Destacados from "../pages/Destacados";
-import Categorias from "../pages/Categorias";
+import Categorias from "../pages/categorias";
 
 import Producto from "../pages/Producto";
 

@@ -18,23 +18,16 @@ function Carousel() {
   // CARGAR IMÁGENES
   // ==========================================
 
-  async function cargarImagenes() {
-
-    try {
-
-      const data = await obtenerCarousel();
-
-      setImagenes(data || []);
-
-    } catch (error) {
-
-      console.error(
-        "Error cargando carrusel:",
-        error
-      );
-
-    }
-
+  function cargarImagenes() {
+    return obtenerCarousel()
+      .then((data) => {
+        const nuevasImagenes = data || [];
+        setImagenes(nuevasImagenes);
+        setActual((indice) => indice < nuevasImagenes.length ? indice : 0);
+      })
+      .catch((error) => {
+        console.error("Error cargando carrusel:", error);
+      });
   }
 
 
@@ -87,15 +80,6 @@ function Carousel() {
   useEffect(() => {
 
     if (imagenes.length <= 1) return;
-
-
-    if (actual >= imagenes.length) {
-
-      setActual(0);
-
-      return;
-
-    }
 
 
     const intervalo = setInterval(() => {
