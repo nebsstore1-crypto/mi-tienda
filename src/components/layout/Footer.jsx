@@ -6,14 +6,14 @@ function Footer() {
 
       <div className="footer-container">
 
-        <p className="footer-credit">Creado por Juan Esteban</p>
+        <p className="footer-credit">El inge Juan Esteban Sanchez Bermudez ×_× </p>
 
         <p>
         © {new Date().getFullYear()} <strong>NESB </strong>
         </p>
 
         <p>
-          Renacer como el ave fenix, siempre con la esperanza de un nuevo comienzo.
+          Renacer como el ave fénix, con la fuerza de lo vivido y la esperanza de lo que está por venir.
         </p>
 
       </div>
