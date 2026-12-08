@@ -167,7 +167,7 @@ function Admin() {
             </h2>
 
             <p>
-              Cambiar y administrar los fondos de inicio.
+              Cambiar y administrar el fondo de la tienda.
             </p>
 
           </div>

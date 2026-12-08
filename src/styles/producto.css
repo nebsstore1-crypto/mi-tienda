@@ -30,8 +30,7 @@
     padding: 80px 20px 100px;
     background: 
         radial-gradient(circle at 10% 15%, var(--color-rojo-glow) 0%, transparent 40%),
-        radial-gradient(circle at 90% 85%, var(--color-azul-glow) 0%, transparent 40%),
-        var(--bg-main);
+        radial-gradient(circle at 90% 85%, var(--color-azul-glow) 0%, transparent 40%);
     color: var(--text-main);
     font-family: inherit;
 }
@@ -294,7 +293,6 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: var(--bg-main);
     color: var(--text-main);
     text-align: center;
     padding: 40px;

@@ -175,7 +175,7 @@ function FondoAdmin() {
 
     const confirmar = window.confirm(
 
-      "¿Quieres utilizar este fondo en la página de inicio?"
+      "¿Quieres utilizar este fondo en todas las páginas públicas?"
 
     );
 
@@ -188,7 +188,7 @@ function FondoAdmin() {
       await activarFondo(fondo.id);
 
 
-      alert("✅ Fondo de inicio actualizado");
+      alert("✅ Fondo de la tienda actualizado");
 
 
       await cargarFondos();
@@ -308,7 +308,7 @@ async function eliminar(fondo) {
       <p className="fondo-descripcion">
 
         Aquí puedes administrar las imágenes
-        utilizadas como fondo de inicio.
+        utilizadas como fondo de todas las páginas públicas.
 
       </p>
 

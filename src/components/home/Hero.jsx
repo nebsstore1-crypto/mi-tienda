@@ -1,30 +1,11 @@
 import "../../styles/hero.css";
 
-import { useEffect, useState } from "react";
-
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import Carousel from "./Carousel";
 
-import { obtenerFondo } from "../../services/fondoService";
-
-
 function Hero() {
-
-  const [fondo, setFondo] = useState("");
-
-
-  useEffect(() => {
-    obtenerFondo()
-      .then((datos) => {
-        if (datos) {
-          setFondo(datos.imagen);
-        }
-      })
-      .catch((error) => {
-        console.error("Error cargando fondo:", error);
-      });
-  }, []);
+  const fondo = useOutletContext();
 
 
   return (

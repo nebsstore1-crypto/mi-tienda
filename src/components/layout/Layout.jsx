@@ -1,15 +1,20 @@
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { Outlet } from "react-router-dom";
+import useFondoPublico from "../../hooks/useFondoPublico";
 
 import "../../styles/whatsapp.css";
 
 
 function Layout() {
+  const fondo = useFondoPublico();
+  const estiloFondo = fondo
+    ? { "--fondo-publico": `url(${JSON.stringify(fondo)})` }
+    : undefined;
 
   return (
 
-    <div className="layout">
+    <div className="layout" style={estiloFondo}>
 
 
       {/* ==========================================
@@ -25,7 +30,7 @@ function Layout() {
 
       <main className="main-content">
 
-        <Outlet />
+        <Outlet context={fondo} />
 
       </main>
 

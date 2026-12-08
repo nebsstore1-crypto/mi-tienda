@@ -140,6 +140,11 @@
     color: white;
 }
 
+.footer-credit {
+    align-self: flex-start;
+    text-align: left;
+}
+
 
 /* ==========================================
    CELULAR

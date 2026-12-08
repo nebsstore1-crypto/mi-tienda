@@ -17,12 +17,12 @@ export async function subirImagenFondo(file) {
 
 
   const nombreArchivo =
-    `${Date.now()}-${file.name}`;
+    `${crypto.randomUUID()}-${file.name}`;
 
 
   const { error } = await supabase.storage
     .from("fondos")
-    .upload(nombreArchivo, file);
+    .upload(nombreArchivo, file, { upsert: false });
 
 
   if (error) {
