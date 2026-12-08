@@ -88,7 +88,10 @@ body:not(:has(.layout))::before {
 
 .layout::before {
     background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-        var(--fondo-publico, none);
+        var(--fondo-publico,
+            radial-gradient(ellipse at top left, #5e161d, transparent 52%),
+            radial-gradient(ellipse at bottom right, #310f15, transparent 55%),
+            linear-gradient(#141114, #0a090b));
 }
 
 body:not(:has(.layout))::after {

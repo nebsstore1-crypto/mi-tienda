@@ -140,9 +140,9 @@
     color: white;
 }
 
-.footer-credit {
-    align-self: flex-start;
-    text-align: left;
+.footer .footer-credit {
+    margin-inline-start: auto;
+    text-align: right;
 }
 
 

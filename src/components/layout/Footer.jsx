@@ -6,8 +6,6 @@ function Footer() {
 
       <div className="footer-container">
 
-        <p className="footer-credit">El inge Juan Esteban Sanchez Bermudez ×_× </p>
-
         <p>
         © {new Date().getFullYear()} <strong>NESB </strong>
         </p>
@@ -15,6 +13,8 @@ function Footer() {
         <p>
           Renacer como el ave fénix, con la fuerza de lo vivido y la esperanza de lo que está por venir.
         </p>
+
+        <p className="footer-credit">El inge Juan Esteban Sanchez Bermudez ×_× </p>
 
       </div>
 
