@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../styles/admin.css";
 
-import { guardarProductoConGaleria } from "../services/productosService";
+import { guardarProductoConOpciones } from "../services/productosService";
 import { eliminarImagen, subirImagen } from "../services/storageService";
+import {
+  FORMATOS_IMAGEN_PRODUCTO,
+  ImagenProductoInvalida,
+  validarArchivoImagenProducto,
+} from "../lib/imagenProducto";
 
+import ColoresProducto from "../components/admin/ColoresProducto";
 import TablaProductos from "../components/admin/TablaProductos";
 
 
@@ -21,6 +27,7 @@ function AdminProductos() {
     categoria: "Hombre",
     marca: "",
     stock: "",
+    tallas: "",
     estado: "Nuevo",
     descripcion: "",
     imagen: null
@@ -35,16 +42,13 @@ function AdminProductos() {
   const [preview, setPreview] = useState("");
 
 
-  // ==========================================
-  // IMÁGENES ADICIONALES
-  // ==========================================
+  const [colores, setColores] = useState([]);
 
-  const [imagenesAdicionales, setImagenesAdicionales] =
-    useState([]);
-
-  const [previewsAdicionales, setPreviewsAdicionales] =
-    useState([]);
-
+  useEffect(() => {
+    if (preview?.startsWith("blob:")) {
+      return () => URL.revokeObjectURL(preview);
+    }
+  }, [preview]);
 
   // ==========================================
   // PRODUCTO EDITANDO
@@ -90,6 +94,13 @@ function AdminProductos() {
 
     if (!file) return;
 
+    try {
+      validarArchivoImagenProducto(file);
+    } catch (error) {
+      e.currentTarget.value = "";
+      alert(error.message);
+      return;
+    }
 
     setPreview(
       URL.createObjectURL(file)
@@ -108,36 +119,11 @@ function AdminProductos() {
 
 
   // ==========================================
-  // VARIAS IMÁGENES
-  // ==========================================
-
-  function seleccionarImagenesAdicionales(e) {
-
-    const files = Array.from(e.target.files);
-
-    if (!files.length) return;
-
-
-    setImagenesAdicionales(files);
-
-
-    const nuevasPreviews = files.map(
-      (file) => URL.createObjectURL(file)
-    );
-
-
-    setPreviewsAdicionales(
-      nuevasPreviews
-    );
-
-  }
-
-
-  // ==========================================
   // EDITAR PRODUCTO
   // ==========================================
 
   function editar(productoSeleccionado) {
+    if (guardando) return;
 
     setProductoEditando(
       productoSeleccionado
@@ -161,6 +147,8 @@ function AdminProductos() {
       stock:
         productoSeleccionado.stock,
 
+      tallas: productoSeleccionado.tallas?.join(", ") ?? "",
+
       estado:
         productoSeleccionado.estado,
 
@@ -178,9 +166,11 @@ function AdminProductos() {
     );
 
 
-    setImagenesAdicionales([]);
-
-    setPreviewsAdicionales([]);
+    setColores((productoSeleccionado.colores ?? []).map((color, indice) => ({
+      ...color,
+      clave: `existente-${indice}`,
+      usarPrincipal: color.imagen === productoSeleccionado.imagen,
+    })));
 
 
     window.scrollTo({
@@ -201,6 +191,23 @@ function AdminProductos() {
   async function guardarProducto(e) {
     e.preventDefault();
     if (guardando) return;
+
+    const formulario = e.currentTarget;
+    const tallas = [...new Set(producto.tallas.split(",").map((talla) => talla.trim()).filter(Boolean))];
+    const nombres = colores.map(({ nombre }) => nombre.trim().toLocaleLowerCase("es-CO"));
+    if (nombres.includes("") || new Set(nombres).size !== nombres.length) {
+      alert("Escribe un nombre distinto para cada color.");
+      return;
+    }
+    if (colores.some((color) => !(color.usarPrincipal ? producto.imagen : color.imagen))) {
+      alert("Agrega una foto para cada color o selecciona la foto principal.");
+      return;
+    }
+    if (!productoEditando && !producto.imagen && colores.length === 0) {
+      alert("Agrega una foto principal o una variante con foto para mostrar el producto en el catálogo.");
+      return;
+    }
+
     setGuardando(true);
 
     const subidas = [];
@@ -217,33 +224,48 @@ function AdminProductos() {
         ? await subirArchivo(producto.imagen)
         : producto.imagen;
 
-      const galeria = [];
-      for (const archivo of imagenesAdicionales) {
-        galeria.push(await subirArchivo(archivo));
+      const variantes = [];
+      for (const color of colores) {
+        let foto = color.usarPrincipal ? imagen : color.imagen;
+        if (foto instanceof File) foto = await subirArchivo(foto);
+        variantes.push({
+          nombre: color.nombre.trim(),
+          codigo: color.codigo,
+          imagen: foto,
+          disponible: color.disponible,
+        });
       }
 
       guardadoSolicitado = true;
-      await guardarProductoConGaleria({
+      await guardarProductoConOpciones({
         ...producto,
         id: productoEditando?.id ?? null,
         precio: Number(producto.precio),
         stock: Number(producto.stock),
-        imagen
-      }, galeria);
+        tallas,
+        colores: variantes,
+        imagen: imagen || variantes.find((color) => color.disponible)?.imagen || variantes[0]?.imagen || null,
+      });
 
       setRevisionTabla((revision) => revision + 1);
       alert(productoEditando ? "Producto actualizado." : "Producto agregado.");
+      formulario.reset();
       limpiarFormulario();
     } catch (error) {
       // Después de enviar la solicitud, el servidor pudo guardar aunque se perdiera la respuesta.
-      if (!guardadoSolicitado) {
+      const faltaMigracion = error?.code === "PGRST202";
+      if (!guardadoSolicitado || faltaMigracion) {
         await Promise.allSettled(subidas.map(eliminarImagen));
       } else {
         setRevisionTabla((revision) => revision + 1);
       }
 
       console.error("Error guardando producto:", error);
-      alert(guardadoSolicitado
+      alert(error instanceof ImagenProductoInvalida
+        ? error.message
+        : faltaMigracion
+        ? "Falta aplicar la migración de tallas y colores en Supabase."
+        : guardadoSolicitado
         ? "No se pudo confirmar el guardado. Revisa la tabla antes de reintentar."
         : "No se pudieron subir las imágenes. El producto no se guardó.");
     } finally {
@@ -265,6 +287,7 @@ function AdminProductos() {
       categoria: "Hombre",
       marca: "",
       stock: "",
+      tallas: "",
       estado: "Nuevo",
       descripcion: "",
       imagen: null
@@ -275,10 +298,7 @@ function AdminProductos() {
     setPreview("");
 
 
-    setImagenesAdicionales([]);
-
-
-    setPreviewsAdicionales([]);
+    setColores([]);
 
 
     setProductoEditando(null);
@@ -369,6 +389,17 @@ function AdminProductos() {
         />
 
 
+        <label>
+          Tallas disponibles, separadas por comas
+          <input
+            type="text"
+            name="tallas"
+            placeholder="36, 37, 38, 39"
+            value={producto.tallas}
+            onChange={handleChange}
+          />
+        </label>
+
         <select
           name="estado"
           value={producto.estado}
@@ -410,10 +441,13 @@ function AdminProductos() {
 
 
           <input
+            key={productoEditando?.id ?? "nuevo"}
             type="file"
-            accept="image/*"
+            accept={FORMATOS_IMAGEN_PRODUCTO}
+            aria-describedby="formatos-foto-producto"
             onChange={seleccionarImagen}
           />
+          <p id="formatos-foto-producto">JPG, PNG o WebP · Hasta 5 MB por foto · Nombre de hasta 80 caracteres</p>
 
 
           {preview && (
@@ -429,70 +463,12 @@ function AdminProductos() {
         </div>
 
 
-        {/* =====================================
-            FOTOS ADICIONALES
-        ===================================== */}
-
-        <div className="contenedor-imagenes-adicionales">
-
-          <h3>
-            📸 Fotos adicionales
-          </h3>
-
-
-          <p>
-            Puedes seleccionar varias imágenes
-            para este producto.
-          </p>
-
-
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={
-              seleccionarImagenesAdicionales
-            }
-          />
-
-
-          {/* ==================================
-              PREVISUALIZACIÓN
-          ================================== */}
-
-          {previewsAdicionales.length > 0 && (
-
-            <div className="preview-galeria">
-
-              {previewsAdicionales.map(
-                (imagen, index) => (
-
-                  <div
-                    className="preview-item"
-                    key={index}
-                  >
-
-                    <img
-                      src={imagen}
-                      alt={`Foto adicional ${index + 1}`}
-                    />
-
-
-                    <span>
-                      Foto {index + 1}
-                    </span>
-
-                  </div>
-
-                )
-              )}
-
-            </div>
-
-          )}
-
-        </div>
-
+        <ColoresProducto
+          colores={colores}
+          onChange={setColores}
+          tieneImagen={Boolean(producto.imagen)}
+          guardando={guardando}
+        />
 
         {/* =====================================
             BOTÓN GUARDAR

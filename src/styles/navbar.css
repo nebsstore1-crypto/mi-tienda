@@ -111,8 +111,7 @@
 
 }
 
-.menu a,
-.dropbtn {
+.menu a {
 
     color: white;
 
@@ -134,118 +133,9 @@
 
 }
 
-.menu a:hover,
-.dropbtn:hover {
+.menu a:hover {
 
     color: #ff3b3b;
-
-}
-
-
-/* ==========================================
-   CATEGORÍAS
-========================================== */
-
-.dropdown {
-
-    position: relative;
-
-}
-
-.dropbtn {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-}
-
-.flecha {
-
-    font-size: 11px;
-
-    transition: transform 0.3s;
-
-}
-
-.flecha.girada {
-
-    transform: rotate(180deg);
-
-}
-
-
-/* ==========================================
-   SUBMENÚ DESKTOP
-========================================== */
-
-.dropdown-content {
-
-    position: absolute;
-
-    top: 40px;
-
-    left: 0;
-
-    min-width: 190px;
-
-    background: #1c1c1c;
-
-    border: 1px solid #333;
-
-    border-radius: 10px;
-
-    overflow: hidden;
-
-    opacity: 0;
-
-    visibility: hidden;
-
-    transform: translateY(10px);
-
-    transition: 0.25s;
-
-    box-shadow:
-        0 10px 25px rgba(0, 0, 0, 0.5);
-
-}
-
-
-/* ==========================================
-   MOSTRAR CATEGORÍAS
-========================================== */
-
-.dropdown.categoria-abierta
-.dropdown-content {
-
-    opacity: 1;
-
-    visibility: visible;
-
-    transform: translateY(0);
-
-}
-
-
-.dropdown-content a {
-
-    display: block;
-
-    padding: 14px 18px;
-
-    color: white;
-
-    white-space: nowrap;
-
-}
-
-.dropdown-content a:hover {
-
-    background: #ff3b3b;
-
-    color: white;
 
 }
 
@@ -474,7 +364,7 @@
    CELULAR
 ========================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
 
     .navbar-container {
 
@@ -569,6 +459,9 @@
 
         flex-direction: column;
 
+        max-height: calc(100dvh - 80px);
+        overflow-y: auto;
+
         align-items: stretch;
 
         gap: 5px;
@@ -610,92 +503,6 @@
     .menu > a:hover {
 
         background: #1f1f1f;
-
-    }
-
-
-    /* =====================================
-       CATEGORÍAS
-    ===================================== */
-
-    .dropdown {
-
-        width: 100%;
-
-    }
-
-    .dropbtn {
-
-        width: 100%;
-
-        padding: 13px 18px;
-
-        border-radius: 8px;
-
-        justify-content: space-between;
-
-        font-size: 16px;
-
-        text-align: left;
-
-    }
-
-    .dropbtn:hover {
-
-        background: #1f1f1f;
-
-    }
-
-
-    /* =====================================
-       SUBMENÚ CATEGORÍAS
-    ===================================== */
-
-    .dropdown-content {
-
-        position: static;
-
-        width: 100%;
-
-        min-width: 0;
-
-        background: #181818;
-
-        border: none;
-
-        border-radius: 8px;
-
-        box-shadow: none;
-
-        padding: 4px;
-
-        display: none;
-
-        opacity: 1;
-
-        visibility: visible;
-
-        transform: none;
-
-    }
-
-
-    /* MOSTRAR CATEGORÍAS */
-
-    .dropdown.categoria-abierta
-    .dropdown-content {
-
-        display: block;
-
-    }
-
-    .dropdown-content a {
-
-        padding: 11px 15px;
-
-        font-size: 15px;
-
-        border-radius: 6px;
 
     }
 
@@ -787,28 +594,4 @@
 
     }
 
-}
-
-/* ==========================================
-   BOTÓN CATEGORÍAS + FLECHA
-========================================== */
-
-.categoria-boton {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.flecha-btn {
-    background: transparent;
-    border: none;
-    color: white;
-    cursor: pointer;
-    padding: 5px;
-    display: flex;
-    align-items: center;
-}
-
-.flecha-btn:hover {
-    color: #ff3b3b;
 }

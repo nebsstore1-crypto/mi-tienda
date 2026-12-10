@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { prepararImagenProducto } from "../lib/imagenProducto";
 
 
 // ==========================================
@@ -7,8 +8,9 @@ import { supabase } from "../lib/supabase";
 
 export async function subirImagen(file) {
 
+  const { contenido, extension, formato } = await prepararImagenProducto(file);
   const nombreArchivo =
-    `${crypto.randomUUID()}-${file.name}`;
+    `${crypto.randomUUID()}.${extension}`;
 
 
   const { error } =
@@ -16,7 +18,8 @@ export async function subirImagen(file) {
       .from("productos")
       .upload(
         nombreArchivo,
-        file
+        contenido,
+        { contentType: formato }
       );
 
 

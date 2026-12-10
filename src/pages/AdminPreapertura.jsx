@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { desdeCampoColombia, paraCampoColombia } from "../lib/preapertura";
-import { guardarPreapertura, obtenerPreapertura } from "../services/preaperturaService";
+import { guardarPreapertura, obtenerPreapertura, usaPreaperturaLocal } from "../services/preaperturaService";
 import "../styles/admin.css";
 import "../styles/adminPreapertura.css";
 
 export default function AdminPreapertura() {
+  const local = usaPreaperturaLocal();
   const [formulario, setFormulario] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +52,7 @@ export default function AdminPreapertura() {
     setMensaje("");
     try {
       await guardarPreapertura(formulario.activo, aperturaEn);
-      setMensaje("Configuración de preapertura guardada.");
+      setMensaje(local ? "Configuración local guardada en este navegador." : "Configuración de preapertura guardada.");
     } catch (errorGuardado) {
       console.error("Error guardando la preapertura:", errorGuardado);
       setError("No se pudo guardar la configuración. Inténtalo de nuevo.");
@@ -64,7 +65,9 @@ export default function AdminPreapertura() {
     <main className="admin-panel admin-preapertura">
       <header className="admin-header">
         <h1>Preapertura</h1>
-        <p>Programa cuándo se abrirá la tienda al público.</p>
+        <p>{local
+          ? "Modo de prueba. Los cambios se guardan en este navegador para esta dirección local."
+          : "Programa cuándo se abrirá la tienda al público."}</p>
       </header>
 
       {formulario ? (

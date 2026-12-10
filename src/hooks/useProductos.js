@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { obtenerProductos } from "../services/productosService";
 
 function useProductos() {
@@ -6,20 +6,20 @@ function useProductos() {
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  function cargarProductos() {
+  const cargarProductos = useCallback(() => {
     return obtenerProductos()
       .then(setProductos)
       .catch((error) => {
         console.error("Error cargando productos:", error);
       })
       .finally(() => setLoading(false));
-  }
+  }, []);
 
   useEffect(() => {
 
     cargarProductos();
 
-  }, []);
+  }, [cargarProductos]);
 
   return {
 

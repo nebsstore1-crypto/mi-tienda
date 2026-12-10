@@ -76,3 +76,17 @@ sin tareas programadas. Las rutas directas del catálogo muestran la misma
 pantalla de preapertura. El inicio de sesión y las rutas administrativas
 siguen disponibles. Las políticas de las demás tablas y los buckets públicos
 conservan su acceso previo.
+
+Durante el desarrollo en Vite o al abrir el sitio en `localhost`, la sección
+**Preapertura** usa una configuración independiente guardada en el navegador.
+El interruptor y la fecha locales no se escriben en Supabase. La tienda
+publicada conserva su propia configuración en la base de datos.
+
+## Tallas y variantes de color
+
+Aplica [la migración de variantes](migrations/20261209000200_product_options.sql)
+después de las migraciones de acceso administrativo y escritura de productos,
+y antes de publicar el formulario actualizado. Los productos existentes
+conservan su foto principal. Sus tallas y colores se asignan en
+**Administración → Productos → Editar**. Las fotos antiguas se conservan
+en Supabase.

@@ -2,6 +2,17 @@
    PANEL PRINCIPAL ADMIN
 ========================================== */
 
+.admin-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.admin-layout > :is(.admin-panel, .admin) {
+    flex: 1 0 auto;
+    min-height: 0;
+}
+
 .admin-panel {
 
     width: 100%;
@@ -699,4 +710,40 @@
 
   transform: scale(1.04);
 
+}
+.admin-colores,
+.admin-color {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #505050;
+    border-radius: 10px;
+}
+
+.admin-colores legend {
+    padding-inline: 5px;
+}
+
+.admin-color label {
+    display: grid;
+    gap: 5px;
+}
+
+.admin-color input[type="color"] {
+    width: 52px;
+    min-height: 42px;
+    padding: 4px;
+}
+
+.admin-color .admin-color-opcion {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.admin-color-opcion input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }

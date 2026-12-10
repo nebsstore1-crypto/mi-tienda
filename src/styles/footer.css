@@ -94,7 +94,7 @@
 
     border-top: 1px solid #0754e2;
 
-    padding: 0.5px 4px;
+    padding: 3px 4px;
 }
 
 
@@ -109,7 +109,6 @@
 
     margin: auto;
 
-    min-height: 35px;
 
     display: flex;
 
@@ -153,15 +152,14 @@
 @media (max-width: 768px) {
 
     .footer {
-        padding: 7px 10px;
+        padding: 3px 10px;
     }
 
     .footer-container {
-        min-height: 30px;
 
         flex-direction: column;
 
-        gap: 3px;
+        gap: 2px;
     }
 
     .footer p {

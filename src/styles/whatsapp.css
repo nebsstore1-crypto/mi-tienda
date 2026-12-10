@@ -18,10 +18,10 @@
   position: fixed;
 
   /* 🔴 DISTANCIA DESDE LA DERECHA */
-  right: 10px;
+  right: 32px;
 
   /* 🔴 DISTANCIA DESDE ABAJO (Sube o baja el número para cambiar la altura) */
-  bottom: 40px;
+  bottom: 43px;
 
 
   /* ========================================
@@ -173,10 +173,10 @@
     ======================================== */
 
     /* Distancia desde la derecha en móvil */
-    right: 15px;
+    right: 37px;
 
     /* Distancia desde abajo en móvil (súbelo o bájalo aquí también) */
-    bottom: 20px;
+    bottom: 23px;
 
 
     font-size: 28px;

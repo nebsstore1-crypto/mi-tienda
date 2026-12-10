@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { APERTURA_OFICIAL } from "../../lib/preapertura";
-import { obtenerPreapertura } from "../../services/preaperturaService";
+import {
+  CLAVE_PREAPERTURA_LOCAL,
+  obtenerPreapertura,
+  usaPreaperturaLocal,
+} from "../../services/preaperturaService";
 import Preapertura from "../../pages/Preapertura";
 import Layout from "./Layout";
 
@@ -44,12 +48,19 @@ export default function AccesoTienda() {
       }
     }
 
+    function actualizarDesdeOtraPestana(evento) {
+      if (evento.key === CLAVE_PREAPERTURA_LOCAL || evento.key === null) consultar();
+    }
+
+    const local = usaPreaperturaLocal();
     consultar();
+    if (local) window.addEventListener("storage", actualizarDesdeOtraPestana);
     const intervalo = window.setInterval(consultar, 30_000);
     document.addEventListener("visibilitychange", consultar);
     return () => {
       vigente = false;
       consulta?.abort();
+      if (local) window.removeEventListener("storage", actualizarDesdeOtraPestana);
       window.clearInterval(intervalo);
       document.removeEventListener("visibilitychange", consultar);
     };

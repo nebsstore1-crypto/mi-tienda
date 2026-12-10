@@ -1,108 +1,23 @@
-import "../../styles/featured.css";
 import useProductos from "../../hooks/useProductos";
-import { Link } from "react-router-dom";
-import { formatoPrecio } from "../../services/productosService";
+import TarjetaProducto from "../catalogo/TarjetaProducto";
+import "../../styles/sliderProductos.css";
 
-function Featured() {
-
+export default function Featured() {
   const { productos, loading } = useProductos();
-
-  // ==========================================
-  // CARGANDO
-  // ==========================================
-
-  if (loading) {
-
-    return (
-      <h2>
-        Cargando productos...
-      </h2>
-    );
-
-  }
-
-
-  // ==========================================
-  // PRODUCTOS DESTACADOS
-  // ==========================================
+  const destacados = productos.slice(0, 4);
 
   return (
-
     <section className="featured">
-
-      <h2>
-        🔥 Productos Destacados
-      </h2>
-
-
-      <div className="products">
-
-        {productos.slice(0, 4).map((producto) => (
-
-          <div
-            className="product-card"
-            key={producto.id}
-          >
-
-            {/* =================================
-                IMAGEN
-            ================================= */}
-
-            <img
-              src={producto.imagen}
-              alt={producto.nombre}
-            />
-
-
-            {/* =================================
-                NOMBRE
-            ================================= */}
-
-            <h3>
-              {producto.nombre}
-            </h3>
-
-
-            {/* =================================
-                CATEGORÍA
-            ================================= */}
-
-            <p>
-              {producto.categoria}
-            </p>
-
-
-            {/* =================================
-                PRECIO
-            ================================= */}
-
-            <h4>
-              {formatoPrecio(producto.precio)}
-            </h4>
-
-
-            {/* =================================
-                VER PRODUCTO
-            ================================= */}
-
-            <Link
-              to={`/producto/${producto.id}`}
-              className="btn-ver-producto"
-            >
-              Ver Producto
-            </Link>
-
-
-          </div>
-
-        ))}
-
-      </div>
-
+      <h2>🔥 Productos Destacados</h2>
+      {loading ? (
+        <p role="status">Cargando productos...</p>
+      ) : destacados.length > 0 ? (
+        <div className="contenedor-tarjetas">
+          {destacados.map((producto) => <TarjetaProducto key={producto.id} producto={producto} />)}
+        </div>
+      ) : (
+        <p>No hay productos disponibles.</p>
+      )}
     </section>
-
   );
-
 }
-
-export default Featured;

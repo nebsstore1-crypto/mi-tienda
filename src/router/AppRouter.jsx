@@ -1,6 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Outlet, Routes, Route } from "react-router-dom";
 
 import AccesoTienda from "../components/layout/AccesoTienda";
+import Footer from "../components/layout/Footer";
+import Navbar from "../components/layout/Navbar";
 
 
 // ==========================================
@@ -153,63 +155,20 @@ function AppRouter() {
           path="/admin"
           element={
             <AdminProtegido>
-              <Admin />
+              <div className="admin-layout">
+                <Navbar />
+                <Outlet />
+                <Footer />
+              </div>
             </AdminProtegido>
           }
-        />
-
-
-        <Route
-          path="/admin/preapertura"
-          element={
-            <AdminProtegido>
-              <AdminPreapertura />
-            </AdminProtegido>
-          }
-        />
-
-
-        {/* =====================================
-            ADMIN PRODUCTOS
-        ===================================== */}
-
-        <Route
-          path="/admin/productos"
-          element={
-            <AdminProtegido>
-              <AdminProductos />
-            </AdminProtegido>
-          }
-        />
-
-
-        {/* =====================================
-            ADMIN CARRUSEL
-        ===================================== */}
-
-        <Route
-          path="/admin/carousel"
-          element={
-            <AdminProtegido>
-              <AdminCarousel />
-            </AdminProtegido>
-          }
-        />
-
-
-        {/* =====================================
-            ADMIN FONDOS
-        ===================================== */}
-
-        <Route
-          path="/admin/fondos"
-          element={
-            <AdminProtegido>
-              <AdminFondos />
-            </AdminProtegido>
-          }
-        />
-
+        >
+          <Route index element={<Admin />} />
+          <Route path="productos" element={<AdminProductos />} />
+          <Route path="carousel" element={<AdminCarousel />} />
+          <Route path="fondos" element={<AdminFondos />} />
+          <Route path="preapertura" element={<AdminPreapertura />} />
+        </Route>
 
       </Routes>
 
