@@ -1,58 +1,37 @@
+import {
+  EXTENSIONES_IMAGEN,
+  ImagenInvalida as ImagenProductoInvalida,
+  decodificarImagen,
+  validarFormatoImagen,
+} from "./formatoImagen.js";
+
+export { ImagenProductoInvalida };
+
 const LIMITE_BYTES = 5_000_000;
 const LADO_MAXIMO = 1600;
-const EXTENSIONES = {
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp",
-};
-const FIRMA_PNG = [137, 80, 78, 71, 13, 10, 26, 10];
+const EXTENSIONES_PRODUCTO = ["jpg", "jpeg", "png", "webp"];
 const NOMBRE_VALIDO = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]*\.[a-z0-9]+$/iu;
 
 export const FORMATOS_IMAGEN_PRODUCTO = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
-
-export class ImagenProductoInvalida extends Error {}
 
 export function validarArchivoImagenProducto(archivo) {
   if (archivo.size > LIMITE_BYTES) {
     throw new ImagenProductoInvalida("La imagen supera el límite de 5 MB.");
   }
-  if (archivo.size === 0) {
-    throw new ImagenProductoInvalida("El archivo de imagen está vacío.");
-  }
-
+  const datos = validarFormatoImagen(archivo, EXTENSIONES_PRODUCTO);
   const nombre = archivo.name.normalize("NFC");
-  const extension = nombre.split(".").at(-1)?.toLowerCase();
-  const formato = Object.hasOwn(EXTENSIONES, extension) && EXTENSIONES[extension];
-  if (!formato || (archivo.type && archivo.type !== formato)) {
-    throw new ImagenProductoInvalida("Selecciona una imagen JPG, PNG o WebP.");
-  }
   if ([...nombre].length > 80 || !NOMBRE_VALIDO.test(nombre) || /\s\./u.test(nombre)) {
     throw new ImagenProductoInvalida(
       "El nombre del archivo debe tener hasta 80 caracteres, con letras, números, espacios, guiones o guion bajo antes de la extensión."
     );
   }
 
-  return { extension, formato };
-}
-
-async function tieneFirmaDeImagen(archivo, formato) {
-  const bytes = new Uint8Array(await archivo.slice(0, 12).arrayBuffer());
-  if (formato === "image/png") return FIRMA_PNG.every((valor, indice) => bytes[indice] === valor);
-  if (formato === "image/jpeg") return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
-  const cabecera = String.fromCharCode(...bytes);
-  return cabecera.startsWith("RIFF") && cabecera.slice(8, 12) === "WEBP";
+  return datos;
 }
 
 export async function prepararImagenProducto(archivo) {
   const datos = validarArchivoImagenProducto(archivo);
-  let imagen;
-  try {
-    if (!(await tieneFirmaDeImagen(archivo, datos.formato))) throw new Error();
-    imagen = await createImageBitmap(archivo);
-  } catch {
-    throw new ImagenProductoInvalida("El archivo está dañado o no corresponde al formato indicado.");
-  }
+  const imagen = await decodificarImagen(archivo, datos.formato);
 
   try {
     const lado = Math.max(imagen.width, imagen.height);
@@ -73,7 +52,7 @@ export async function prepararImagenProducto(archivo) {
     }
 
     const extension = contenido.type === "image/webp" ? "webp" : "png";
-    return { contenido, extension, formato: EXTENSIONES[extension] };
+    return { contenido, extension, formato: EXTENSIONES_IMAGEN[extension] };
   } finally {
     imagen.close();
   }

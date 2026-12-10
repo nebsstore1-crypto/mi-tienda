@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { comprobarImagen } from "../lib/formatoImagen";
 
 
 /* ==========================================
@@ -16,13 +17,13 @@ export async function subirImagenFondo(file) {
   }
 
 
-  const nombreArchivo =
-    `${crypto.randomUUID()}-${file.name}`;
+  const { extension, formato } = await comprobarImagen(file);
+  const nombreArchivo = `${crypto.randomUUID()}.${extension}`;
 
 
   const { error } = await supabase.storage
     .from("fondos")
-    .upload(nombreArchivo, file, { upsert: false });
+    .upload(nombreArchivo, file, { upsert: false, contentType: formato });
 
 
   if (error) {

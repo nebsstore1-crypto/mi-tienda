@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FORMATOS_IMAGEN, validarFormatoImagen } from "../../lib/formatoImagen";
 import "../../styles/carouselAdmin.css";
 
 import {
@@ -47,12 +48,12 @@ function CarouselAdmin() {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-
-      alert("Selecciona una imagen válida.");
-
+    try {
+      validarFormatoImagen(file);
+    } catch (error) {
+      e.currentTarget.value = "";
+      alert(error.message);
       return;
-
     }
 
     setArchivo(file);
@@ -220,7 +221,7 @@ async function mover(id, direccion) {
 
           <input
             type="file"
-            accept="image/*"
+            accept={FORMATOS_IMAGEN}
             onChange={seleccionarImagen}
           />
 

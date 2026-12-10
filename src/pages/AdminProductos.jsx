@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/admin.css";
+import VolverAlPanel from "../components/admin/VolverAlPanel";
 
 import { guardarProductoConOpciones } from "../services/productosService";
 import { eliminarImagen, subirImagen } from "../services/storageService";
@@ -313,6 +314,7 @@ function AdminProductos() {
   return (
 
     <div className="admin">
+      <VolverAlPanel />
 
 
       <h1>

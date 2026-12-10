@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FORMATOS_IMAGEN, validarFormatoImagen } from "../../lib/formatoImagen";
 
 import {
   obtenerFondos,
@@ -73,14 +74,13 @@ function FondoAdmin() {
     if (!file) return;
 
 
-    if (!file.type.startsWith("image/")) {
-
-      alert("Selecciona una imagen válida.");
-
+    try {
+      validarFormatoImagen(file);
+    } catch (error) {
+      e.currentTarget.value = "";
+      alert(error.message);
       return;
-
     }
-
 
     setArchivo(file);
 
@@ -326,7 +326,7 @@ async function eliminar(fondo) {
 
         <input
           type="file"
-          accept="image/*"
+          accept={FORMATOS_IMAGEN}
           onChange={seleccionarImagen}
         />
 
