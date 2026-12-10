@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Layout from "../components/layout/Layout";
+import AccesoTienda from "../components/layout/AccesoTienda";
 
 
 // ==========================================
@@ -29,6 +29,7 @@ import Admin from "../pages/Admin";
 import AdminProductos from "../pages/AdminProductos";
 import AdminCarousel from "../pages/AdminCarousel";
 import AdminFondos from "../pages/AdminFondos";
+import AdminPreapertura from "../pages/AdminPreapertura";
 
 
 // ==========================================
@@ -53,7 +54,7 @@ function AppRouter() {
 
         <Route
           path="/"
-          element={<Layout />}
+          element={<AccesoTienda />}
         >
 
           {/* INICIO */}
@@ -153,6 +154,16 @@ function AppRouter() {
           element={
             <AdminProtegido>
               <Admin />
+            </AdminProtegido>
+          }
+        />
+
+
+        <Route
+          path="/admin/preapertura"
+          element={
+            <AdminProtegido>
+              <AdminPreapertura />
             </AdminProtegido>
           }
         />

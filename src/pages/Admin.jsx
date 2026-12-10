@@ -174,6 +174,13 @@ function Admin() {
 
         </Link>
 
+        <Link to="/admin/preapertura" className="admin-card">
+          <div className="admin-card-icon" aria-hidden="true">🗓️</div>
+          <div>
+            <h2>Preapertura</h2>
+            <p>Activa la cuenta regresiva y programa la inauguración.</p>
+          </div>
+        </Link>
 
       </div>
 

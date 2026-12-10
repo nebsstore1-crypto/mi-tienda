@@ -57,7 +57,7 @@ body {
    FONDO GENERAL DE TODA LA PÁGINA
 ========================================== */
 
-body:not(:has(.layout))::before,
+body:not(:has(.layout, .preapertura))::before,
 .layout::before {
 
     content: "";
@@ -82,7 +82,7 @@ body:not(:has(.layout))::before,
 
 }
 
-body:not(:has(.layout))::before {
+body:not(:has(.layout, .preapertura))::before {
     background-image: url("./assets/images/fondo.png");
 }
 
@@ -94,7 +94,7 @@ body:not(:has(.layout))::before {
             linear-gradient(#141114, #0a090b));
 }
 
-body:not(:has(.layout))::after {
+body:not(:has(.layout, .preapertura))::after {
 
     content: "";
 

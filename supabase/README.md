@@ -62,3 +62,17 @@ el registro ya no aparece y que el panel informa de la limpieza pendiente.
 Si se pierde la respuesta del servidor durante un guardado, revisa la tabla
 antes de reintentar. Las fotos subidas se conservan en ese caso para proteger
 las referencias de un guardado que sí llegó a completarse.
+
+## Modo preapertura
+
+Aplica [la migración de preapertura](migrations/20261209000100_preapertura.sql)
+después de la migración de acceso administrativo y antes de desplegar esta
+versión del sitio. La migración activa la cuenta regresiva para el 20 de
+diciembre de 2026 a las 8:00 a. m., hora de Colombia.
+
+En **Administración → Preapertura** puedes cambiar la fecha o desactivar el
+modo. El sitio consulta el reloj de Supabase y abre cuando llega la fecha,
+sin tareas programadas. Las rutas directas del catálogo muestran la misma
+pantalla de preapertura. El inicio de sesión y las rutas administrativas
+siguen disponibles. Las políticas de las demás tablas y los buckets públicos
+conservan su acceso previo.

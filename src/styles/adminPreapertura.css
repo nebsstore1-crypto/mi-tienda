@@ -1,0 +1,66 @@
+.admin-preapertura > p {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.admin-preapertura-form {
+    display: grid;
+    gap: 18px;
+    width: min(100%, 520px);
+    margin-inline: auto;
+    padding: clamp(16px, 5vw, 30px);
+    border: 1px solid #333;
+    border-radius: 16px;
+    background: #1b1b1b;
+    color-scheme: dark;
+}
+
+.admin-preapertura-opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-preapertura-opcion input {
+    width: 18px;
+    height: 18px;
+    accent-color: #74b7ff;
+}
+
+.admin-preapertura-fecha {
+    display: grid;
+    gap: 8px;
+}
+
+.admin-preapertura-fecha input,
+.admin-preapertura-form button {
+    min-height: 44px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: white;
+    background: #111;
+    font: inherit;
+}
+
+.admin-preapertura-form button {
+    border-color: #2865a5;
+    background: #174f8a;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-preapertura-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.admin-preapertura-form p {
+    color: #c7d2e1;
+    line-height: 1.45;
+}
+
+.admin-preapertura-error {
+    color: #ff9b9b;
+}
