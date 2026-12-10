@@ -11,9 +11,9 @@
     background:
         radial-gradient(ellipse at 1% 53%, #005ba7a6, transparent 38%),
         radial-gradient(ellipse at 99% 46%, #980d22a3, transparent 38%),
-        radial-gradient(ellipse at bottom, #12491f8c, transparent 38%),
+        radial-gradient(ellipse at bottom, #16436b80, transparent 38%),
         repeating-linear-gradient(132deg, #ffffff06 0 1px, transparent 1px 5px),
-        #07080a;
+        #0c1629;
     text-align: center;
 }
 
@@ -31,7 +31,7 @@
     left: 0;
     width: 100%;
     height: clamp(62px, 17vw, 210px);
-    background: linear-gradient(90deg, #fa283b, #67fa18 17%, #1680ff 35%, #1680ff 65%, #67fa18 83%, #fa283b);
+    background: linear-gradient(90deg, #fa283b, #55ca94 17%, #1680ff 35%, #1680ff 65%, #55ca94 83%, #fa283b);
     clip-path: polygon(0 0, 23% 0, 13% 54%, 7% 54%, 0 92%, 0 83%, 6% 49%, 12% 49%, 21% 4%, 0 4%,
         100% 4%, 79% 4%, 88% 49%, 94% 49%, 100% 83%, 100% 92%, 93% 54%, 87% 54%, 77% 0, 100% 0);
 }

@@ -175,7 +175,7 @@ function FondoAdmin() {
 
     const confirmar = window.confirm(
 
-      "¿Quieres utilizar este fondo en Inicio, Catálogo y Novedades?"
+      "¿Quieres utilizar este fondo en Inicio?"
 
     );
 
@@ -308,7 +308,7 @@ async function eliminar(fondo) {
       <p className="fondo-descripcion">
 
         Aquí puedes administrar las imágenes
-        utilizadas como fondo en Inicio, Catálogo y Novedades.
+        utilizadas como fondo en Inicio.
 
       </p>
 

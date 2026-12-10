@@ -1,11 +1,12 @@
 import "../../styles/hero.css";
 
-import { Link, useOutletContext } from "react-router-dom";
+import useFondoPublico from "../../hooks/useFondoPublico";
+import { Link } from "react-router-dom";
 
 import Carousel from "./Carousel";
 
 function Hero() {
-  const fondo = useOutletContext();
+  const fondo = useFondoPublico();
 
 
   return (

@@ -167,7 +167,7 @@ function Admin() {
             </h2>
 
             <p>
-              Cambiar el fondo de Inicio, Catálogo y Novedades.
+              Cambiar el fondo de Inicio.
             </p>
 
           </div>

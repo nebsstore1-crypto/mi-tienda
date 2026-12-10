@@ -1,0 +1,185 @@
+/* Paleta compartida por la tienda y el panel. */
+:is(.layout, .admin-layout, .login-container) {
+    --marino: #10213d;
+    --barra: #081426;
+    --azul: #1655b8;
+    --cielo: #94caff;
+    --rojo: #c6223b;
+    --rojo-hover: #a41730;
+    --tinta: #142844;
+    --secundario: #475b73;
+    --borde: #ccd9e9;
+    --sombra: 0 8px 24px #15355e14;
+}
+
+:is(.layout, .admin-layout) {
+    .navbar { background: var(--barra); border-color: #e63950; }
+    .footer { background: var(--marino); color: #dce7f7; border-color: #498de9; }
+    .menu a:is(:hover, [aria-current="page"]) { color: var(--cielo); }
+    .admin-btn { background: var(--marino) !important; color: white !important; }
+    .admin-btn:hover { background: #1b3556 !important; }
+    @media (max-width: 860px) {
+        .menu { background: var(--barra); border-color: #395571; }
+        .menu > a:hover { background: #1b3556; }
+    }
+}
+
+/* Las páginas públicas comparten el degradado. Solo Inicio añade la fotografía. */
+.layout {
+    --text-main: var(--tinta);
+    --text-muted: var(--secundario);
+    --bg-card: #fff;
+    --border-color: var(--borde);
+    --color-azul: var(--azul);
+    --color-rojo: var(--rojo);
+    --color-verde: #09643f;
+    color: var(--tinta);
+
+    &::before {
+        background-image:
+            radial-gradient(ellipse at top left, #c6dfff99, transparent 56%),
+            radial-gradient(ellipse at bottom right, #ffd8df66, transparent 48%),
+            linear-gradient(#f5f8fd, #f7f9fc);
+    }
+
+    .hero {
+        background: linear-gradient(135deg, #dceaff, #f6f8fc 65%, #f8e7ec);
+        --color-azul: var(--cielo);
+        --color-rojo: #ef425b;
+        --color-verde: #498de9;
+        --color-azul-glow: #1655b83d;
+        --color-rojo-glow: #c6223b33;
+        --color-verde-glow: #498de93d;
+        --color-bg-card: var(--marino);
+    }
+    .hero-banner { opacity: .74; }
+    .hero-overlay { background: linear-gradient(#e6effa1a, #f6f8fc40); }
+    .carousel-dots { background: var(--barra); box-shadow: var(--sombra); }
+    .carousel-loading { color: var(--tinta); }
+    .btn-primary { background: var(--rojo); }
+    .btn-primary:hover { background: var(--rojo-hover); }
+
+    :is(.featured, .categories, .producto-detalle, .informacion) {
+        background: transparent;
+        color: var(--tinta);
+    }
+    :is(.lista-productos, .slider-productos) h2,
+    .info-producto h3, .pregunta button { color: var(--tinta); }
+    :is(.lista-productos, .slider-productos, .featured, .categories) h2::after {
+        background: linear-gradient(90deg, var(--azul) 68%, var(--rojo) 68%);
+    }
+    :is(.tarjeta-producto, .card, .producto-imagen, .informacion-card,
+        .pregunta, .informacion-atencion) {
+        background: white;
+        border-color: var(--borde);
+        box-shadow: var(--sombra);
+    }
+    :is(.tarjeta-producto, .card, .informacion-card):hover, .pregunta.pregunta-abierta {
+        border-color: var(--azul);
+        box-shadow: 0 12px 30px #1655b823;
+    }
+    .card::before { background: #e5efff; }
+    .icon, .imagen-producto { background: #f1f5fb; border-color: var(--borde); }
+    .card:hover .icon { border-color: var(--azul); box-shadow: var(--sombra); }
+    .info-producto :is(.categoria, .tallas), .lista-productos-total, .card p,
+    .informacion p, .preguntas-subtitulo, .respuesta { color: var(--secundario); }
+    .info-producto .precio { color: var(--rojo); }
+    .producto-precio { text-shadow: none; }
+    .etiqueta.nuevo { background: var(--azul); }
+    .etiqueta.oferta, .btn-categoria, .card a {
+        background: var(--rojo);
+        border-color: var(--rojo);
+    }
+    .btn-categoria:hover, .card a:hover {
+        background: var(--rojo-hover);
+        border-color: var(--rojo-hover);
+    }
+    .informacion-correo a, .pregunta-flecha { color: var(--azul); }
+    .informacion-icono, .pregunta button:hover, .producto-categoria { background: #e7f0ff; }
+    .producto-talla { border-color: #8497af; }
+    .producto-talla[aria-pressed="true"] { background: var(--azul); color: white; }
+    :is(.producto-talla, .producto-color)[aria-pressed="true"],
+    :is(.producto-talla, .producto-color):focus-visible { outline-color: var(--azul); }
+    .stock-disponible { background: #e0f6eb; box-shadow: none; }
+    .stock-agotado { background: #fff0f2; }
+    .btn-comprar, .informacion-whatsapp { background: #087349; box-shadow: var(--sombra); }
+    .btn-comprar:hover, .informacion-whatsapp:hover { background: #065b3a; }
+    .btn-volver { background: white; color: var(--azul); border-color: var(--azul); }
+    .btn-volver:hover { background: #e7f0ff; }
+}
+
+/* Panel y acceso en azul noche, con superficies diferenciadas para los formularios. */
+.admin-layout, .login-container {
+    --panel: #192d48;
+    --campo: #0d1d33;
+    --linea: #496482;
+    --suave: #c2d1e5;
+    --bg-main: var(--marino);
+    --bg-card: var(--panel);
+    --bg-card-hover: #203959;
+    --border-color: var(--linea);
+    --border-hover: var(--cielo);
+    --text-muted: var(--suave);
+    --accent-red: var(--rojo);
+    --accent-red-hover: var(--rojo-hover);
+    --accent-blue: var(--azul);
+    --login-card: var(--panel);
+    --login-card-border: var(--linea);
+    --login-input-bg: var(--campo);
+    --login-input-border: #7993b0;
+    --login-muted: var(--suave);
+    --login-accent: var(--rojo);
+    --login-accent-hover: var(--rojo-hover);
+    background: linear-gradient(140deg, #112e52, #101e33 60%, #291d32);
+    color: #f5f9ff;
+}
+
+.admin-layout {
+    .admin-panel, .admin { background: transparent; }
+    :is(.admin-card, .form-admin, .tabla-productos, .carousel-upload,
+        .item-carousel, .carousel-vacio, .admin-preapertura-form, .preview-item) {
+        background: var(--panel);
+        border-color: var(--linea);
+    }
+    .admin-card:hover, .item-carousel:hover {
+        border-color: var(--cielo);
+        box-shadow: 0 10px 26px #06152d66;
+    }
+    :is(.admin-header, .admin-card, .carousel-header, .carousel-upload,
+        .contenedor-imagenes-adicionales) p, .preview-item span { color: var(--suave); }
+    .form-admin :is(input, select, textarea), .admin-preapertura-fecha input,
+    .contenedor-imagenes-adicionales, .fondo-nuevo input[type="file"] {
+        background: var(--campo);
+        border-color: #7993b0;
+    }
+    .form-admin :is(input, textarea)::placeholder { color: #aabbcf; }
+    .form-admin :is(input, select, textarea):focus, .upload-box:hover { border-color: var(--cielo); }
+    .tabla-productos th, .tabla-productos tbody tr:hover, .upload-box:hover,
+    .carousel-numero, .carousel-listado-header span { background: #243f60; }
+    .tabla-productos td, .upload-box, .admin-colores, .admin-color { border-color: #718aa6; }
+    .btn-volver, .form-admin button[type="button"], .btn-mover:enabled {
+        background: #243f60;
+        border-color: #789bc4;
+        color: white;
+    }
+    .btn-volver:hover, .form-admin button[type="button"]:hover, .btn-mover:enabled:hover,
+    .btn-editar, .admin-preapertura-form button {
+        background: var(--azul);
+        border-color: var(--cielo);
+        color: white;
+    }
+    .form-admin button[type="submit"], .btn-subir-carousel, .btn-eliminar,
+    .btn-eliminar-carousel, .btn-cerrar-sesion { background: var(--rojo); color: white; }
+    .form-admin button[type="submit"]:hover, .btn-subir-carousel:hover, .btn-eliminar:hover,
+    .btn-eliminar-carousel:hover, .btn-cerrar-sesion:hover { background: var(--rojo-hover); }
+    .btn-eliminar-fondo:hover { color: #ffadba; }
+    .carousel-estado { color: #73dfac; }
+}
+
+.login-container {
+    .login-box input::placeholder { color: #aabbcf; }
+    .login-box input:focus, .login-box:is(:hover, :focus-within) {
+        border-color: var(--cielo);
+        box-shadow: 0 0 0 3px #629fff33;
+    }
+}

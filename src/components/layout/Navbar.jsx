@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 
 export default function Navbar() {
@@ -34,17 +34,17 @@ export default function Navbar() {
         </button>
 
         <nav id="menu-principal" className={`menu${menuAbierto ? " menu-abierto" : ""}`}>
-          <Link to="/" onClick={cerrarMenu}>Inicio</Link>
-          {pathname !== "/" && <Link to="/catalogo" onClick={cerrarMenu}>Catálogo</Link>}
-          <Link to="/hombre" onClick={cerrarMenu}>Hombre</Link>
-          <Link to="/mujer" onClick={cerrarMenu}>Mujer</Link>
-          <Link to="/nino" onClick={cerrarMenu}>Niños</Link>
-          <Link to="/destacados" onClick={cerrarMenu}>Novedades</Link>
-          <Link to="/informacion" onClick={cerrarMenu}>Información</Link>
-          <Link to="/admin" className="admin-btn admin-mobile" onClick={cerrarMenu}>⚙️ Admin</Link>
+          <NavLink to="/" onClick={cerrarMenu}>Inicio</NavLink>
+          {pathname !== "/" && <NavLink to="/catalogo" onClick={cerrarMenu}>Catálogo</NavLink>}
+          <NavLink to="/hombre" onClick={cerrarMenu}>Hombre</NavLink>
+          <NavLink to="/mujer" onClick={cerrarMenu}>Mujer</NavLink>
+          <NavLink to="/nino" onClick={cerrarMenu}>Niños</NavLink>
+          <NavLink to="/destacados" onClick={cerrarMenu}>Novedades</NavLink>
+          <NavLink to="/informacion" onClick={cerrarMenu}>Información</NavLink>
+          <NavLink to="/admin" className="admin-btn admin-mobile" onClick={cerrarMenu} aria-label="Panel de administración" title="Panel de administración"><i className="fa-solid fa-gear" aria-hidden="true" /></NavLink>
         </nav>
 
-        <Link to="/admin" className="admin-btn admin-desktop" onClick={cerrarMenu}>⚙️ Admin</Link>
+        <Link to="/admin" className="admin-btn admin-desktop" onClick={cerrarMenu} aria-label="Panel de administración" title="Panel de administración"><i className="fa-solid fa-gear" aria-hidden="true" /></Link>
       </div>
     </header>
   );
