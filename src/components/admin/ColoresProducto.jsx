@@ -1,3 +1,4 @@
+import VistaImagen from "./VistaImagen";
 import { FORMATOS_IMAGEN_PRODUCTO, validarArchivoImagenProducto } from "../../lib/imagenProducto";
 
 export default function ColoresProducto({ colores, onChange, tieneImagen, guardando }) {
@@ -73,7 +74,7 @@ export default function ColoresProducto({ colores, onChange, tieneImagen, guarda
           {!color.usarPrincipal && typeof color.imagen === "string" && color.imagen && (
             <img src={color.imagen} width="85" alt={`Foto de ${color.nombre}`} />
           )}
-          {!color.usarPrincipal && color.imagen instanceof File && <small>{color.imagen.name}</small>}
+          {!color.usarPrincipal && color.imagen instanceof File && <VistaImagen archivo={color.imagen} perfil="producto" width={85} disabled={guardando} />}
           <label className="admin-color-opcion">
             <input
               type="checkbox"

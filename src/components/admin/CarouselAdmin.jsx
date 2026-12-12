@@ -1,3 +1,4 @@
+import VistaImagen from "./VistaImagen";
 import { useEffect, useState } from "react";
 import { FORMATOS_IMAGEN, validarFormatoImagen } from "../../lib/formatoImagen";
 import "../../styles/carouselAdmin.css";
@@ -14,8 +15,7 @@ import { subirImagenCarousel } from "../../services/storageCarousel";
 function CarouselAdmin() {
 
   const [imagenes, setImagenes] = useState([]);
-  const [archivo, setArchivo] = useState(null);
-  const [preview, setPreview] = useState("");
+  const [archivos, setArchivos] = useState([]);
   const [subiendo, setSubiendo] = useState(false);
 
   // ==========================================
@@ -42,26 +42,20 @@ function CarouselAdmin() {
   // SELECCIONAR IMAGEN
   // ==========================================
 
-  function seleccionarImagen(e) {
-
-    const file = e.target.files[0];
-
-    if (!file) return;
-
+  function seleccionarImagen(evento) {
+    const seleccion = Array.from(evento.currentTarget.files, (archivo) => ({
+      archivo,
+      id: crypto.randomUUID(),
+    }));
     try {
-      validarFormatoImagen(file);
+      seleccion.forEach(({ archivo }) => validarFormatoImagen(archivo));
+      setArchivos(seleccion);
     } catch (error) {
-      e.currentTarget.value = "";
+      setArchivos([]);
       alert(error.message);
-      return;
+    } finally {
+      evento.currentTarget.value = "";
     }
-
-    setArchivo(file);
-
-    const url = URL.createObjectURL(file);
-
-    setPreview(url);
-
   }
 
 
@@ -70,44 +64,28 @@ function CarouselAdmin() {
   // ==========================================
 
   async function subir() {
-
-    if (!archivo) {
-
-      alert("Selecciona una imagen primero.");
-
-      return;
-
-    }
-
+    if (!archivos.length || subiendo) return;
+    setSubiendo(true);
+    const fallidas = [];
+    const errores = [];
     try {
-
-      setSubiendo(true);
-
-      const url =
-        await subirImagenCarousel(archivo);
-
-      await agregarImagen(url);
-
-      alert("✅ Imagen agregada correctamente");
-
-      setArchivo(null);
-
-      setPreview("");
-
+      for (const seleccion of archivos) {
+        let url = seleccion.url;
+        try {
+          url ??= await subirImagenCarousel(seleccion.archivo);
+          await agregarImagen(url);
+        } catch (error) {
+          fallidas.push({ ...seleccion, url });
+          errores.push(seleccion.archivo.name + ": " + error.message);
+        }
+      }
+      setArchivos(fallidas);
       await cargarImagenes();
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert(error.message);
-
+      if (errores.length) alert(errores.join("\n"));
+      else alert("Imágenes agregadas correctamente.");
     } finally {
-
       setSubiendo(false);
-
     }
-
   }
 
 
@@ -216,11 +194,13 @@ async function mover(id, direccion) {
           </span>
 
           <span>
-            Seleccionar imagen
+            Seleccionar imágenes
           </span>
 
           <input
             type="file"
+            multiple
+            disabled={subiendo}
             accept={FORMATOS_IMAGEN}
             onChange={seleccionarImagen}
           />
@@ -230,29 +210,18 @@ async function mover(id, direccion) {
 
         {/* VISTA PREVIA */}
 
-        {preview && (
-
-          <div className="carousel-preview">
-
-            <h4>
-              Vista previa
-            </h4>
-
-            <img
-              src={preview}
-              alt="Vista previa"
-            />
-
+        {archivos.map(({ archivo, id, url }) => (
+          <div className="carousel-preview" key={id}>
+            <VistaImagen archivo={archivo} perfil="banner" disabled={subiendo || Boolean(url)} />
           </div>
-
-        )}
+        ))}
 
 
         <button
           type="button"
           className="btn-subir-carousel"
           onClick={subir}
-          disabled={subiendo}
+          disabled={subiendo || !archivos.length}
         >
 
           {subiendo

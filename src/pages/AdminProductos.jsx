@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import PrecioProducto from "../components/catalogo/PrecioProducto";
+import VistaImagen from "../components/admin/VistaImagen";
+import { useState } from "react";
 import "../styles/admin.css";
 import VolverAlPanel from "../components/admin/VolverAlPanel";
 
@@ -25,6 +27,7 @@ function AdminProductos() {
 
     nombre: "",
     precio: "",
+    descuento_porcentaje: "",
     categoria: "Hombre",
     marca: "",
     stock: "",
@@ -40,16 +43,11 @@ function AdminProductos() {
   // IMAGEN PRINCIPAL
   // ==========================================
 
-  const [preview, setPreview] = useState("");
 
 
   const [colores, setColores] = useState([]);
 
-  useEffect(() => {
-    if (preview?.startsWith("blob:")) {
-      return () => URL.revokeObjectURL(preview);
-    }
-  }, [preview]);
+
 
   // ==========================================
   // PRODUCTO EDITANDO
@@ -103,9 +101,6 @@ function AdminProductos() {
       return;
     }
 
-    setPreview(
-      URL.createObjectURL(file)
-    );
 
 
     setProducto({
@@ -138,6 +133,7 @@ function AdminProductos() {
 
       precio:
         productoSeleccionado.precio,
+      descuento_porcentaje: productoSeleccionado.descuento_porcentaje ?? "",
 
       categoria:
         productoSeleccionado.categoria,
@@ -162,9 +158,6 @@ function AdminProductos() {
     });
 
 
-    setPreview(
-      productoSeleccionado.imagen
-    );
 
 
     setColores((productoSeleccionado.colores ?? []).map((color, indice) => ({
@@ -242,6 +235,7 @@ function AdminProductos() {
         ...producto,
         id: productoEditando?.id ?? null,
         precio: Number(producto.precio),
+        descuento_porcentaje: producto.estado === "Oferta" ? Number(producto.descuento_porcentaje) : null,
         stock: Number(producto.stock),
         tallas,
         colores: variantes,
@@ -254,7 +248,7 @@ function AdminProductos() {
       limpiarFormulario();
     } catch (error) {
       // Después de enviar la solicitud, el servidor pudo guardar aunque se perdiera la respuesta.
-      const faltaMigracion = error?.code === "PGRST202";
+      const faltaMigracion = ["PGRST202", "42703"].includes(error?.code);
       if (!guardadoSolicitado || faltaMigracion) {
         await Promise.allSettled(subidas.map(eliminarImagen));
       } else {
@@ -285,6 +279,7 @@ function AdminProductos() {
 
       nombre: "",
       precio: "",
+    descuento_porcentaje: "",
       categoria: "Hombre",
       marca: "",
       stock: "",
@@ -296,7 +291,6 @@ function AdminProductos() {
     });
 
 
-    setPreview("");
 
 
     setColores([]);
@@ -345,7 +339,8 @@ function AdminProductos() {
         <input
           type="number"
           name="precio"
-          placeholder="Precio"
+          placeholder={producto.estado === "Oferta" ? "Precio original" : "Precio"}
+          min={producto.estado === "Oferta" ? 1 : undefined}
           value={producto.precio}
           onChange={handleChange}
           required
@@ -422,6 +417,15 @@ function AdminProductos() {
 
         </select>
 
+        {producto.estado === "Oferta" && (
+          <label>
+            Descuento (%)
+            <input name="descuento_porcentaje" type="number" min="1" max="99" step="1"
+              value={producto.descuento_porcentaje} onChange={handleChange} required />
+            {Number(producto.precio) > 0 && <PrecioProducto producto={producto} />}
+          </label>
+        )}
+
 
         <textarea
           name="descripcion"
@@ -452,14 +456,10 @@ function AdminProductos() {
           <p id="formatos-foto-producto">JPG, PNG o WebP · Hasta 5 MB por foto · Nombre de hasta 80 caracteres</p>
 
 
-          {preview && (
-
-            <img
-              src={preview}
-              alt="Vista previa"
-              className="preview-imagen"
-            />
-
+          {producto.imagen instanceof File ? (
+            <VistaImagen archivo={producto.imagen} perfil="producto" className="preview-imagen" disabled={guardando} />
+          ) : producto.imagen && (
+            <img src={producto.imagen} alt="Vista previa" className="preview-imagen" />
           )}
 
         </div>

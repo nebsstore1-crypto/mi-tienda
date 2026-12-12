@@ -1,14 +1,14 @@
 import { supabase } from "../lib/supabase";
-import { comprobarImagen } from "../lib/formatoImagen";
+import { optimizarImagen } from "../lib/optimizarImagen";
 
 export async function subirImagenCarousel(file) {
 
-  const { extension, formato } = await comprobarImagen(file);
+  const { contenido, extension, formato } = await optimizarImagen(file, "banner");
   const nombreArchivo = `${crypto.randomUUID()}.${extension}`;
 
   const { error } = await supabase.storage
     .from("carousel")
-    .upload(nombreArchivo, file, { contentType: formato });
+    .upload(nombreArchivo, contenido, { contentType: formato });
 
   if (error) throw error;
 

@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { formatoPrecio } from "../../services/productosService";
+import PrecioProducto from "./PrecioProducto";
 
 export default function TarjetaProducto({ producto }) {
   const tallas = producto.tallas ?? [];
 
   return (
-    <div className="tarjeta-producto">
+    <div className={producto.estado === "Oferta" ? "tarjeta-producto tarjeta-oferta" : "tarjeta-producto"}>
       {producto.estado && (
         <span className={`etiqueta ${producto.estado === "Oferta" ? "oferta" : "nuevo"}`}>
           {producto.estado}
@@ -22,7 +22,7 @@ export default function TarjetaProducto({ producto }) {
         <h3>{producto.nombre}</h3>
         <p className="categoria">{producto.categoria}</p>
         {tallas.length > 0 && <p className="tallas">Tallas: {tallas.join(", ")}</p>}
-        <p className="precio">{formatoPrecio(producto.precio)}</p>
+        <PrecioProducto producto={producto} className="precio" />
       </div>
     </div>
   );

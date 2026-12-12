@@ -1,0 +1,24 @@
+.layout .tarjeta-producto.tarjeta-oferta {
+    border-color: #d14359;
+    background: linear-gradient(145deg, #fff 55%, #fff0f3);
+    box-shadow: 0 8px 24px #c6223b26;
+}
+
+.layout .tarjeta-producto.tarjeta-oferta:hover {
+    border-color: #a41730;
+    box-shadow: 0 12px 30px #c6223b40;
+}
+
+.precio-oferta > span,
+.precio-oferta > strong {
+    display: block;
+    font-size: .87rem;
+}
+
+.precio-oferta > strong {
+    color: #a41730;
+}
+
+.admin-layout .precio-oferta > strong {
+    color: #ffadba;
+}

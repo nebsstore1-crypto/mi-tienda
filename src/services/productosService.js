@@ -8,17 +8,21 @@ export async function obtenerLoteProductos(
   { cantidad = PRODUCTOS_POR_LOTE, contar = cursor === null } = {},
 ) {
   const columnas = "id,nombre,categoria,precio,imagen,estado,tallas";
-  let consulta = supabase
-    .from("productos")
-    .select(columnas, contar ? { count: "exact" } : undefined)
-    .eq("categoria", categoria)
-    .order("id", { ascending: true })
-    .limit(cantidad + 1)
-    .abortSignal(signal);
+  function consultar(columnasSeleccionadas) {
+    let consulta = supabase
+      .from("productos")
+      .select(columnasSeleccionadas, contar ? { count: "exact" } : undefined)
+      .eq("categoria", categoria)
+      .order("id", { ascending: true })
+      .limit(cantidad + 1)
+      .abortSignal(signal);
 
-  if (cursor !== null) consulta = consulta.gt("id", cursor);
+    if (cursor !== null) consulta = consulta.gt("id", cursor);
+    return consulta;
+  }
 
-  const { data, count, error } = await consulta;
+  let { data, count, error } = await consultar(columnas + ",descuento_porcentaje");
+  if (error?.code === "42703") ({ data, count, error } = await consultar(columnas));
   if (error) throw error;
   return {
     productos: data.slice(0, cantidad),
@@ -74,6 +78,11 @@ export async function obtenerProductos() {
 // ==========================================
 
 export async function guardarProductoConOpciones(producto) {
+  if (producto.descuento_porcentaje != null) {
+    const { error } = await supabase.from("productos").select("descuento_porcentaje").limit(0);
+    if (error) throw error;
+  }
+
   const { error } = await supabase.rpc("nesb_save_product_options", {
     product_data: producto
   });

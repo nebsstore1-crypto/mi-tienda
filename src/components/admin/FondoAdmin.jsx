@@ -1,3 +1,4 @@
+import VistaImagen from "./VistaImagen";
 import { useEffect, useState } from "react";
 import { FORMATOS_IMAGEN, validarFormatoImagen } from "../../lib/formatoImagen";
 
@@ -20,7 +21,6 @@ function FondoAdmin() {
 
   const [archivo, setArchivo] = useState(null);
 
-  const [preview, setPreview] = useState("");
 
   const [guardando, setGuardando] = useState(false);
 
@@ -84,11 +84,6 @@ function FondoAdmin() {
 
     setArchivo(file);
 
-
-    const url = URL.createObjectURL(file);
-
-    setPreview(url);
-
   }
 
 
@@ -138,7 +133,6 @@ function FondoAdmin() {
 
       setArchivo(null);
 
-      setPreview("");
 
 
       // Recargar fondos
@@ -331,17 +325,10 @@ async function eliminar(fondo) {
         />
 
 
-        {preview && (
-
+        {archivo && (
           <div className="fondo-preview">
-
-            <img
-              src={preview}
-              alt="Vista previa"
-            />
-
+            <VistaImagen archivo={archivo} perfil="fondo" disabled={guardando} />
           </div>
-
         )}
 
 

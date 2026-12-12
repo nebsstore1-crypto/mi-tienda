@@ -1,7 +1,7 @@
+import PrecioProducto from "../components/catalogo/PrecioProducto";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { formatoPrecio } from "../services/productosService";
 import "../styles/producto.css";
 
 function DetalleProducto({ producto }) {
@@ -60,7 +60,7 @@ function DetalleProducto({ producto }) {
         <div className="producto-info">
           <span className="producto-categoria">{producto.categoria}</span>
           <h1>{producto.nombre}</h1>
-          <div className="producto-precio">{formatoPrecio(producto.precio)}</div>
+          <PrecioProducto producto={producto} className="producto-precio" />
           <div className="producto-stock">
             {disponible
               ? <span className="stock-disponible">🟢 Disponible</span>
