@@ -1,4 +1,4 @@
-import { decodificarImagen, ImagenInvalida, validarFormatoImagen } from "./formatoImagen.js";
+import { decodificarImagen, ImagenInvalida, LIMITE_IMAGEN_BYTES, validarFormatoImagen } from "./formatoImagen.js";
 
 const perfiles = {
   producto: { ancho: 1200, alto: 1200, calidad: 0.85 },
@@ -62,8 +62,12 @@ async function convertirImagen(archivo, { ancho, alto, calidad }, conservar) {
     if (!contenido?.size || contenido.type !== "image/webp") {
       throw new Error("El navegador no pudo generar WebP.");
     }
+    if (contenido.size > LIMITE_IMAGEN_BYTES) {
+      throw new ImagenInvalida("La imagen preparada supera 2 MB. Prueba con una foto de menor resolución.");
+    }
     return { contenido, extension: "webp", formato: "image/webp" };
   } catch (error) {
+    if (error instanceof ImagenInvalida) throw error;
     throw new ImagenInvalida("No se pudo convertir la imagen a WebP. Prueba con otro archivo o navegador.", { cause: error });
   } finally {
     imagen.close();

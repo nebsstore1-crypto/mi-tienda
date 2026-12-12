@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Routes, Route } from "react-router-dom";
 
 import AccesoTienda from "../components/layout/AccesoTienda";
@@ -28,7 +29,6 @@ import Producto from "../pages/Producto";
 import Login from "../pages/Login";
 
 import Admin from "../pages/Admin";
-import AdminProductos from "../pages/AdminProductos";
 import AdminCarousel from "../pages/AdminCarousel";
 import AdminFondos from "../pages/AdminFondos";
 import AdminPreapertura from "../pages/AdminPreapertura";
@@ -40,6 +40,8 @@ import AdminPreapertura from "../pages/AdminPreapertura";
 
 import AdminProtegido from "../components/admin/AdminProtegido";
 
+
+const AdminProductos = lazy(() => import("../pages/AdminProductos"));
 
 function AppRouter() {
 
@@ -164,7 +166,11 @@ function AppRouter() {
           }
         >
           <Route index element={<Admin />} />
-          <Route path="productos" element={<AdminProductos />} />
+          <Route path="productos" element={
+            <Suspense fallback={<p role="status">Cargando productos…</p>}>
+              <AdminProductos />
+            </Suspense>
+          } />
           <Route path="carousel" element={<AdminCarousel />} />
           <Route path="fondos" element={<AdminFondos />} />
           <Route path="preapertura" element={<AdminPreapertura />} />

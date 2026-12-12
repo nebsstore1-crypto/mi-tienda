@@ -1,10 +1,12 @@
+import FotosProducto from "../components/catalogo/FotosProducto";
+import { obtenerImagenesProducto } from "../services/productosService";
 import PrecioProducto from "../components/catalogo/PrecioProducto";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import "../styles/producto.css";
 
-function DetalleProducto({ producto }) {
+function DetalleProducto({ producto, secundarias }) {
   const colores = producto.colores ?? [];
   const tallas = producto.tallas ?? [];
   const [colorElegido, setColorElegido] = useState(null);
@@ -13,6 +15,8 @@ function DetalleProducto({ producto }) {
   const color = hayStock
     ? colores[colorElegido] ?? colores.find((variante) => variante.disponible)
     : undefined;
+  const portada = colorElegido === null ? producto.imagen : color?.imagen ?? producto.imagen;
+  const fotos = [...new Set([portada, producto.imagen, ...secundarias].filter(Boolean))];
   const disponible = hayStock && (colores.length === 0 || Boolean(color));
   const detallesPedido = [
     color && `Color: ${color.nombre}`,
@@ -25,12 +29,7 @@ function DetalleProducto({ producto }) {
     <section className="producto-detalle">
       <div className="producto-contenedor">
         <div className="producto-galeria">
-          <div className="producto-imagen">
-            <img
-              src={color?.imagen ?? producto.imagen}
-              alt={color ? `${producto.nombre} en color ${color.nombre}` : producto.nombre}
-            />
-          </div>
+          <FotosProducto key={portada} fotos={fotos} nombre={producto.nombre} />
           {colores.length > 0 && (
             <div className="producto-opciones">
               <h3 id="producto-colores">Color{color ? `: ${color.nombre}` : ""}</h3>
@@ -118,7 +117,8 @@ export default function Producto() {
       try {
         const { data, error } = await supabase.from("productos").select("*").eq("id", id).single();
         if (error) throw error;
-        if (vigente) setResultado({ id, producto: data });
+        const galeria = await obtenerImagenesProducto(id).catch(() => []);
+        if (vigente) setResultado({ id, producto: data, fotos: galeria.map(({ imagen }) => imagen) });
       } catch (error) {
         if (vigente) {
           console.error("Error cargando producto:", error);
@@ -145,5 +145,5 @@ export default function Producto() {
     );
   }
 
-  return <DetalleProducto key={id} producto={resultado.producto} />;
+  return <DetalleProducto key={id} producto={resultado.producto} secundarias={resultado.fotos} />;
 }

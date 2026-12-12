@@ -77,15 +77,15 @@ export async function obtenerProductos() {
 // GUARDAR Y ELIMINAR PRODUCTOS
 // ==========================================
 
-export async function guardarProductoConOpciones(producto) {
+export async function guardarProductoConOpciones(producto, fotos) {
   if (producto.descuento_porcentaje != null) {
     const { error } = await supabase.from("productos").select("descuento_porcentaje").limit(0);
     if (error) throw error;
   }
 
-  const { error } = await supabase.rpc("nesb_save_product_options", {
-    product_data: producto
-  });
+  const { error } = fotos === undefined
+    ? await supabase.rpc("nesb_save_product_options", { product_data: producto })
+    : await supabase.rpc("nesb_save_manual_gallery", { product_data: producto, gallery_urls: fotos });
 
   if (error) throw error;
 }

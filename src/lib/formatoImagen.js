@@ -8,6 +8,7 @@ export const EXTENSIONES_IMAGEN = {
 };
 
 export const FORMATOS_IMAGEN = Object.keys(EXTENSIONES_IMAGEN).map((extension) => `.${extension}`).join(",");
+export const LIMITE_IMAGEN_BYTES = 2_000_000;
 const FIRMA_PNG = [137, 80, 78, 71, 13, 10, 26, 10];
 
 export class ImagenInvalida extends Error {}
@@ -15,6 +16,10 @@ export class ImagenInvalida extends Error {}
 export function validarFormatoImagen(archivo, extensiones = Object.keys(EXTENSIONES_IMAGEN)) {
   if (!archivo?.size) {
     throw new ImagenInvalida("Selecciona una imagen que no esté vacía.");
+  }
+
+  if (archivo.size > LIMITE_IMAGEN_BYTES) {
+    throw new ImagenInvalida("La imagen supera el límite de 2 MB.");
   }
 
   const extension = archivo.name.split(".").at(-1)?.toLowerCase();

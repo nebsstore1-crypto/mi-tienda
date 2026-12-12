@@ -1,10 +1,11 @@
+import FotosAdmin from "../components/admin/FotosAdmin";
 import PrecioProducto from "../components/catalogo/PrecioProducto";
 import VistaImagen from "../components/admin/VistaImagen";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "../styles/admin.css";
 import VolverAlPanel from "../components/admin/VolverAlPanel";
 
-import { guardarProductoConOpciones } from "../services/productosService";
+import { guardarProductoConOpciones, obtenerImagenesProducto } from "../services/productosService";
 import { eliminarImagen, subirImagen } from "../services/storageService";
 import {
   FORMATOS_IMAGEN_PRODUCTO,
@@ -46,6 +47,10 @@ function AdminProductos() {
 
 
   const [colores, setColores] = useState([]);
+  const [fotos, setFotos] = useState([]);
+  const [estadoFotos, setEstadoFotos] = useState("");
+  const [editadas, setEditadas] = useState(false);
+  const solicitudFotos = useRef(0);
 
 
 
@@ -118,8 +123,12 @@ function AdminProductos() {
   // EDITAR PRODUCTO
   // ==========================================
 
-  function editar(productoSeleccionado) {
+  async function editar(productoSeleccionado) {
     if (guardando) return;
+    const solicitud = ++solicitudFotos.current;
+    setFotos([]);
+    setEditadas(false);
+    setEstadoFotos("cargando");
 
     setProductoEditando(
       productoSeleccionado
@@ -174,6 +183,14 @@ function AdminProductos() {
       behavior: "smooth"
 
     });
+    try {
+      const guardadas = await obtenerImagenesProducto(productoSeleccionado.id);
+      if (solicitud !== solicitudFotos.current) return;
+      setFotos(guardadas.map(({ id, imagen }) => ({ id, imagen })));
+      setEstadoFotos("");
+    } catch {
+      if (solicitud === solicitudFotos.current) setEstadoFotos("error");
+    }
 
   }
 
@@ -184,7 +201,7 @@ function AdminProductos() {
 
   async function guardarProducto(e) {
     e.preventDefault();
-    if (guardando) return;
+    if (guardando || estadoFotos === "cargando") return;
 
     const formulario = e.currentTarget;
     const tallas = [...new Set(producto.tallas.split(",").map((talla) => talla.trim()).filter(Boolean))];
@@ -230,6 +247,13 @@ function AdminProductos() {
         });
       }
 
+      const galeria = editadas ? [] : undefined;
+      if (galeria) {
+        for (const { imagen: foto } of fotos) {
+          if (foto === producto.imagen) continue;
+          galeria.push(foto instanceof File ? await subirArchivo(foto) : foto);
+        }
+      }
       guardadoSolicitado = true;
       await guardarProductoConOpciones({
         ...producto,
@@ -240,7 +264,7 @@ function AdminProductos() {
         tallas,
         colores: variantes,
         imagen: imagen || variantes.find((color) => color.disponible)?.imagen || variantes[0]?.imagen || null,
-      });
+      }, galeria);
 
       setRevisionTabla((revision) => revision + 1);
       alert(productoEditando ? "Producto actualizado." : "Producto agregado.");
@@ -259,7 +283,7 @@ function AdminProductos() {
       alert(error instanceof ImagenProductoInvalida
         ? error.message
         : faltaMigracion
-        ? "Falta aplicar la migración de tallas y colores en Supabase."
+        ? "Falta aplicar las migraciones del formulario de productos en Supabase."
         : guardadoSolicitado
         ? "No se pudo confirmar el guardado. Revisa la tabla antes de reintentar."
         : "No se pudieron subir las imágenes. El producto no se guardó.");
@@ -274,6 +298,10 @@ function AdminProductos() {
   // ==========================================
 
   function limpiarFormulario() {
+    solicitudFotos.current++;
+    setFotos([]);
+    setEditadas(false);
+    setEstadoFotos("");
 
     setProducto({
 
@@ -453,7 +481,7 @@ function AdminProductos() {
             aria-describedby="formatos-foto-producto"
             onChange={seleccionarImagen}
           />
-          <p id="formatos-foto-producto">JPG, PNG o WebP · Hasta 5 MB por foto · Nombre de hasta 80 caracteres</p>
+          <p id="formatos-foto-producto">JPG, PNG o WebP · Hasta 2 MB por foto · Nombre de hasta 80 caracteres</p>
 
 
           {producto.imagen instanceof File ? (
@@ -464,6 +492,27 @@ function AdminProductos() {
 
         </div>
 
+
+        {estadoFotos === "cargando" && <p role="status">Cargando fotografías…</p>}
+        {estadoFotos === "error" && <p role="alert">No se pudieron cargar las fotos. Abre el producto de nuevo para editar su galería.</p>}
+        <FotosAdmin fotos={fotos} disabled={guardando || Boolean(estadoFotos)}
+          onChange={(nuevas) => {
+            if (!producto.imagen && nuevas.length) {
+              const [portada, ...secundarias] = nuevas;
+              setProducto((actual) => ({ ...actual, imagen: portada.imagen }));
+              setFotos(secundarias);
+            } else {
+              setFotos(nuevas);
+            }
+            setEditadas(true);
+          }}
+          onPrincipal={(foto) => {
+            setProducto((actual) => ({ ...actual, imagen: foto.imagen }));
+            setFotos(fotos.flatMap((item) => item.id !== foto.id ? [item]
+              : producto.imagen && producto.imagen !== foto.imagen
+                ? [{ id: crypto.randomUUID(), imagen: producto.imagen }] : []));
+            setEditadas(true);
+          }} />
 
         <ColoresProducto
           colores={colores}
